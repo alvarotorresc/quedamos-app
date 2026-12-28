@@ -44,14 +44,18 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY packages/shared/package.json packages/shared/package.json
 
-RUN pnpm install --frozen-lockfile --prod --ignore-scripts
+# pnpm and the npm bundled with the base image are only build tools: neither stays behind.
+RUN pnpm install --frozen-lockfile --prod --ignore-scripts \
+  && rm -rf /root/.cache /root/.local/share/pnpm \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+ENV PATH=/app/node_modules/.bin:$PATH
 
 COPY --from=build /app/packages/shared/dist packages/shared/dist
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY --from=build /app/apps/api/prisma apps/api/prisma
 
 WORKDIR /app/apps/api
-RUN sed -i '/generator dbml/,/^}/d' prisma/schema.prisma && npx prisma generate
+RUN sed -i '/generator dbml/,/^}/d' prisma/schema.prisma && prisma generate
 
 USER node
 
@@ -62,4 +66,4 @@ ENV NODE_ENV=production
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD node -e "fetch('http://localhost:' + (process.env.PORT || 3000) + '/health').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1))"
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main"]
+CMD ["sh", "-c", "prisma migrate deploy && node dist/main"]
