@@ -87,7 +87,7 @@ describe('EventsService', () => {
 
       const result = await service.create('group-1', 'user-1', {
         title: 'Test Event',
-        date: '2026-12-01',
+        date: '2099-12-01',
         time: '18:00',
       });
 
@@ -116,12 +116,12 @@ describe('EventsService', () => {
 
       await service.create('group-1', 'user-1', {
         title: 'UTC Test',
-        date: '2026-12-01',
+        date: '2099-12-01',
       });
 
       const createCall = prisma.event.create.mock.calls[0][0];
       const storedDate = createCall.data.date as Date;
-      expect(storedDate.toISOString()).toBe('2026-12-01T00:00:00.000Z');
+      expect(storedDate.toISOString()).toBe('2099-12-01T00:00:00.000Z');
     });
 
     it('should send push notification on create', async () => {
@@ -134,7 +134,7 @@ describe('EventsService', () => {
 
       await service.create('group-1', 'user-1', {
         title: 'Test Event',
-        date: '2026-12-01',
+        date: '2099-12-01',
       });
 
       expect(notifications.sendToGroup).toHaveBeenCalledWith(
@@ -159,7 +159,7 @@ describe('EventsService', () => {
 
       await service.create('group-1', 'user-1', {
         title: 'Selective Event',
-        date: '2026-12-01',
+        date: '2099-12-01',
         attendeeIds: ['user-2'],
       });
 
@@ -192,7 +192,7 @@ describe('EventsService', () => {
 
       await service.create('group-1', 'user-1', {
         title: 'Test Event',
-        date: '2026-12-01',
+        date: '2099-12-01',
         time: '16:00',
         endTime: '21:00',
       });
@@ -211,7 +211,7 @@ describe('EventsService', () => {
       await expect(
         service.create('group-1', 'user-1', {
           title: 'Test Event',
-          date: '2026-12-01',
+          date: '2099-12-01',
           time: '18:00',
           endTime: '16:00',
         }),
@@ -232,7 +232,7 @@ describe('EventsService', () => {
       await service.create(
         'group-1',
         'user-1',
-        { title: 'From Proposal', date: '2026-12-01' },
+        { title: 'From Proposal', date: '2099-12-01' },
         { 'user-2': 'declined' },
       );
 
@@ -265,7 +265,7 @@ describe('EventsService', () => {
       const result = await service.create(
         'group-1',
         'user-1',
-        { title: 'All Confirmed', date: '2026-12-01' },
+        { title: 'All Confirmed', date: '2099-12-01' },
         { 'user-2': 'confirmed' },
       );
 
@@ -292,7 +292,7 @@ describe('EventsService', () => {
       await service.create(
         'group-1',
         'user-1',
-        { title: 'All Confirmed', date: '2026-12-01' },
+        { title: 'All Confirmed', date: '2099-12-01' },
         { 'user-2': 'confirmed' },
       );
 
@@ -320,7 +320,7 @@ describe('EventsService', () => {
       await service.create(
         'group-1',
         'user-1',
-        { title: 'Partial', date: '2026-12-01' },
+        { title: 'Partial', date: '2099-12-01' },
         { 'user-2': 'declined' },
       );
 
@@ -341,7 +341,7 @@ describe('EventsService', () => {
       await service.create(
         'group-1',
         'user-1',
-        { title: 'Partial', date: '2026-12-01' },
+        { title: 'Partial', date: '2099-12-01' },
         { 'user-2': 'declined' },
       );
 
@@ -358,7 +358,7 @@ describe('EventsService', () => {
 
       await service.create('group-1', 'user-1', {
         title: 'Test Event',
-        date: '2026-12-01',
+        date: '2099-12-01',
         location: 'Retiro Park',
         locationLat: 40.4153,
         locationLon: -3.6845,
@@ -384,7 +384,7 @@ describe('EventsService', () => {
 
       const result = await service.create('group-1', 'user-1', {
         title: 'Test Event',
-        date: '2026-12-01',
+        date: '2099-12-01',
         time: '18:00',
       });
 
@@ -402,7 +402,7 @@ describe('EventsService', () => {
       await service.create(
         'group-1',
         'user-1',
-        { title: 'From Proposal', date: '2026-12-01' },
+        { title: 'From Proposal', date: '2099-12-01' },
         undefined,
         { skipNewEventNotification: true },
       );
@@ -426,7 +426,7 @@ describe('EventsService', () => {
       await service.create(
         'group-1',
         'user-1',
-        { title: 'From Proposal', date: '2026-12-01' },
+        { title: 'From Proposal', date: '2099-12-01' },
         { 'user-2': 'confirmed' },
         { skipNewEventNotification: true },
       );
@@ -460,7 +460,7 @@ describe('EventsService', () => {
       const created = await service.create(
         'group-1',
         'user-1',
-        { title: 'From Proposal', date: '2026-12-01' },
+        { title: 'From Proposal', date: '2099-12-01' },
         { 'user-2': 'confirmed' },
         { skipNewEventNotification: true, skipConfirmedNotification: true },
       );
@@ -849,13 +849,13 @@ describe('EventsService', () => {
         attendees: [],
       };
       prisma.event.findFirst.mockResolvedValue(event);
-      prisma.event.update.mockResolvedValue({ ...event, date: new Date('2026-12-15T00:00:00Z') });
+      prisma.event.update.mockResolvedValue({ ...event, date: new Date('2099-12-15T00:00:00Z') });
 
-      await service.update('group-1', 'event-1', 'user-1', { date: '2026-12-15' });
+      await service.update('group-1', 'event-1', 'user-1', { date: '2099-12-15' });
 
       const updateCall = prisma.event.update.mock.calls[0][0];
       const storedDate = updateCall.data.date as Date;
-      expect(storedDate.toISOString()).toBe('2026-12-15T00:00:00.000Z');
+      expect(storedDate.toISOString()).toBe('2099-12-15T00:00:00.000Z');
     });
 
     it('should send notification on update', async () => {
@@ -1288,7 +1288,7 @@ describe('EventsService', () => {
 
       await service.create('group-1', 'user-1', {
         title: 'Online Event',
-        date: '2026-12-01',
+        date: '2099-12-01',
         isOnline: true,
         location: 'Madrid',
         locationLat: 40.4153,
@@ -1317,7 +1317,7 @@ describe('EventsService', () => {
 
       await service.create('group-1', 'user-1', {
         title: 'Online Event',
-        date: '2026-12-01',
+        date: '2099-12-01',
         isOnline: true,
         meetingUrl: 'https://meet.google.com/abc',
       });
@@ -1342,7 +1342,7 @@ describe('EventsService', () => {
 
       await service.create('group-1', 'user-1', {
         title: 'Presencial Event',
-        date: '2026-12-01',
+        date: '2099-12-01',
         isOnline: false,
         meetingUrl: 'https://meet.google.com/abc',
       });
@@ -1426,7 +1426,7 @@ describe('EventsService', () => {
     it('are nudged when a plan is created', async () => {
       prisma.event.create.mockResolvedValue(anEvent());
 
-      await service.create('group-1', 'user-1', { title: 'Cena', date: '2026-12-01' });
+      await service.create('group-1', 'user-1', { title: 'Cena', date: '2099-12-01' });
 
       expect(widgetRefresh.notifyGroupWidgets).toHaveBeenCalledWith('group-1', 'user-1');
     });
