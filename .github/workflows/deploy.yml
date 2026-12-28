@@ -70,35 +70,24 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
-      # The deploy used to stay green when the pull failed (a stale ghcr login on the
-      # VPS kept the old container running for months). Now every step fails loudly:
-      # the pull must succeed, the container must run the image we just pushed, and
-      # /health must answer with Firebase initialised before the job goes green.
+      # The key can only run the deploy command of this service on the VPS (forced command),
+      # which takes the digest pushed above, starts it and waits until it is healthy.
       - name: Deploy to VPS
-        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:
-          EXPECTED_DIGEST: ${{ steps.build.outputs.digest }}
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          envs: EXPECTED_DIGEST
-          script: |
-            set -euo pipefail
-            cd /opt/services
-            docker logout ghcr.io || true
-            docker compose pull quedamos-api
-            docker compose up -d quedamos-api
-            running=$(docker inspect quedamos-api --format '{{.Image}}')
-            latest=$(docker image inspect ghcr.io/alvarotorresc/quedamos-api:latest --format '{{.Id}}')
-            if [ "$running" != "$latest" ]; then
-              echo "container runs $running but latest image is $latest"; exit 1
-            fi
-            pushed=$(docker image inspect ghcr.io/alvarotorresc/quedamos-api:latest --format '{{join .RepoDigests ","}}')
-            case "$pushed" in
-              *"$EXPECTED_DIGEST"*) echo "running the image pushed by this run ($EXPECTED_DIGEST)";;
-              *) echo "latest on the VPS ($pushed) is not the image pushed by this run ($EXPECTED_DIGEST)"; exit 1;;
-            esac
+          DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "${dir:?}"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$dir/known_hosts"
+          ssh -T -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -o HostKeyAlias=vps -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
+            "deploy@$VPS_HOST" "$DIGEST"
 
       # Waits for /health with Firebase initialised (20 x 6 s), then checks the web home,
       # an unknown invite code (404) and a protected route without a token (401).
